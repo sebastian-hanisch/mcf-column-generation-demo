@@ -103,7 +103,7 @@ def solve_lp(mcf, method="highs"):
 def solve_ilp(mcf):
     """Ganzzahliges Programm (branch and cut in HiGHS): jede Flusseinheit unteilbar."""
     c, a_eq, b_eq, a_ub, b_ub, ub, joint = _matrices(mcf)
-    res = milp(c, constraints=[LinearConstraint(a_eq, b_eq, b_eq), LinearConstraint(a_ub, -np.inf, b_ub)], integrality=np.ones(len(c)), bounds=Bounds(np.zeros_like(ub), ub))
+    res = milp(c, constraints=[LinearConstraint(a_eq, b_eq, b_eq), LinearConstraint(a_ub, -np.inf, b_ub)], integrality=np.ones(len(c)), bounds=Bounds(np.zeros_like(ub), ub), options={"mip_rel_gap": 0.0})
     if res.status != 0:
         raise RuntimeError(res.message)
     return _solution(mcf, np.round(res.x), res.fun, np.zeros(0), 0, (len(c), a_eq.shape[0], a_ub.shape[0]), "optimal")
